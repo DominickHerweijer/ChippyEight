@@ -1,0 +1,30 @@
+#include "chippyeight.hpp"
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <stdexcept>
+
+ChippyEight::ChippyEight(const std::string& romPath) {
+    // Open the file in binary mode, and seek to the end
+    std::ifstream file(romPath, std::ios::binary | std::ios::ate);
+    if (!file) {
+        throw std::runtime_error("Failed to open ROM: " + romPath);
+    }
+
+    // read the current position of the filestream (thats the right term I think?) then check if it will fit in the writable slot of memory given that 0x000 to 0x200 is reserved for the system
+    const auto size = file.tellg();
+    if (size < 0 || size > 4096 - 0x200) {
+        throw std::runtime_error("Invalid ROM size");
+    }
+
+    file.seekg(0, std::ios::beg);
+
+    // get a pointer to the array data as a char* given file.read needs that type. we offset by 0x200 again as that is where in memory we want to start writing with the size we read
+    char* destination = reinterpret_cast<char*>(memory.data() + 0x200);
+    file.read(destination, size);
+    if (!file) {
+        throw std::runtime_error("Failed to read ROM");
+    }
+}
+
+
