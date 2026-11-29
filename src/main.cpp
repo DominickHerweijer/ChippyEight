@@ -81,7 +81,6 @@ int main() {
     }
 
     ChippyEight chippyeight(result.file);
-
     while (!done) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
@@ -94,7 +93,24 @@ int main() {
         SDL_RenderClear(renderer);
         
         SDL_RenderPresent(renderer);
-        // Do chippy logic stuffy
+        
+        auto opcode = chippyeight.fetchOpcode();
+        switch (opcode >> 12) {
+            case 0x1: 
+            break;
+
+            case 0x6:
+            break;
+
+            case 0x7:
+            break;
+
+            case 0xA:
+            break;
+
+            case 0xD:
+            break;
+        }
     }
 
     SDL_DestroyWindow(window);

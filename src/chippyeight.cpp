@@ -1,4 +1,5 @@
 #include "chippyeight.hpp"
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -19,7 +20,7 @@ ChippyEight::ChippyEight(const std::string& romPath) {
 
     file.seekg(0, std::ios::beg);
 
-    // get a pointer to the array data as a char* given file.read needs that type. we offset by 0x200 again as that is where in memory we want to start writing with the size we read
+    // get a pointer to the array data as a char* given file.read needs that type. we offset by 0x200 again as that is where in memory we want to start writing
     char* destination = reinterpret_cast<char*>(memory.data() + 0x200);
     file.read(destination, size);
     if (!file) {
@@ -27,4 +28,10 @@ ChippyEight::ChippyEight(const std::string& romPath) {
     }
 }
 
-
+uint16_t ChippyEight::fetchOpcode() {
+    // Shift the first byte into the high half of the uint16, then OR the second byte into the low half
+    // e.g. 0xA2, 0x2A -> 0xA200 -> 0xA22A
+    uint16_t opcode = static_cast<uint16_t>((memory[pc] << 8 | memory[pc + 1]));
+    pc += 2;
+    return opcode;
+}

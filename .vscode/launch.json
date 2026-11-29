@@ -7,6 +7,9 @@
             "request": "launch",
             "program": "${workspaceFolder}/build/chippy_eight",
             "args": [],
+            // Stop lldb querying debuginfod.archlinux.org for every loaded library
+            // (the NVIDIA driver libs made startup take 30+ seconds)
+            "initCommands": ["settings clear plugin.symbol-locator.debuginfod.server-urls"],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "cmake build"
         }

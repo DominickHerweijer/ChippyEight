@@ -14,6 +14,13 @@ private:
 
 public:
     ChippyEight(const std::string& romPath);
+    /**
+     * Fetch the opcode and advance the PC
+     *
+     * @returns the current opcode under the PC
+     */
+    uint16_t fetchOpcode();
+
 };
 
 bool hiiii();
