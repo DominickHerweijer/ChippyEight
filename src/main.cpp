@@ -34,7 +34,7 @@ bool start(App& app) {
         return false;
     }
     
-    if (SDL_SetRenderVSync(app.renderer, 1) == false) {
+    if (!SDL_SetRenderVSync(app.renderer, 1)) {
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not enable VSync: %s\n", SDL_GetError());
         return false;
     };
