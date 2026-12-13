@@ -9,7 +9,6 @@
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_render.h>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "chippyeight.hpp"
@@ -110,7 +109,6 @@ int main() {
             SDL_RenderClear(renderer);
             
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-            SDL_RenderDebugText(renderer, 100, 100, std::to_string(i).c_str());
             SDL_RenderPresent(renderer);
             
             auto opcode = 0; // chippyeight.fetchOpcode();
