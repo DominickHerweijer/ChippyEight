@@ -111,7 +111,7 @@ int main() {
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
             SDL_RenderPresent(renderer);
             
-            auto opcode = 0; // chippyeight.fetchOpcode();
+            auto opcode = 0; // chippyeight.fetchOpcode(); disabled for testing
             switch (opcode >> 12) {
                 case 0x1: 
                 break;
