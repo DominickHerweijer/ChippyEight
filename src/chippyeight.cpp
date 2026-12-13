@@ -26,6 +26,9 @@ ChippyEight::ChippyEight(const std::string& romPath) {
     if (!file) {
         throw std::runtime_error("Failed to read ROM");
     }
+
+    // Copy the fontdata into the memory array at index 0x50? Expirement SUCCESS WOOO
+    std::copy(std::begin(fontdata), std::end(fontdata), std::begin(memory) + 0x50);
 }
 
 uint16_t ChippyEight::fetchOpcode() {

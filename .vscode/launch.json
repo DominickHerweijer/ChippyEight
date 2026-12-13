@@ -9,7 +9,10 @@
             "args": [],
             // Stop lldb querying debuginfod.archlinux.org for every loaded library
             // (the NVIDIA driver libs made startup take 30+ seconds)
-            "initCommands": ["settings clear plugin.symbol-locator.debuginfod.server-urls"],
+            "initCommands": [
+                "settings clear plugin.symbol-locator.debuginfod.server-urls", 
+                "type format add --format hex \"unsigned char\""
+            ],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "cmake build"
         }
