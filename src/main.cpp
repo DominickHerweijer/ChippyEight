@@ -6,7 +6,10 @@
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_messagebox.h>
+#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_render.h>
 #include <cstdlib>
+#include <iostream>
 #include <string>
 
 #include "chippyeight.hpp"
@@ -81,36 +84,55 @@ int main() {
     }
 
     ChippyEight chippyeight(result.file);
+    uint lastTime = SDL_GetTicks(), currentTime;
+    const double actionsPerSecond = 60.0;
+    const double actionInterval = 1.0 / actionsPerSecond;
+    double timeAccumulator = 0.0;
     while (!done) {
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
-                done = true;
+        // Whatever I will see if this works when I get to a point where I can play games? Also I should just turn this into an update loop probably? update(double deltaTime)? 
+        currentTime = SDL_GetTicks();
+        double deltaTime = (currentTime - lastTime) / 1000.0f;
+        lastTime = currentTime;
+        if (deltaTime > 0.25) {
+            deltaTime = 0.25;
+        }
+        timeAccumulator += deltaTime;
+        
+        while (timeAccumulator >= actionInterval) {
+            SDL_Event event;
+            while (SDL_PollEvent(&event)) {
+                if (event.type == SDL_EVENT_QUIT) {
+                    done = true;
+                }
             }
+
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderClear(renderer);
+            
+            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            SDL_RenderDebugText(renderer, 100, 100, std::to_string(i).c_str());
+            SDL_RenderPresent(renderer);
+            
+            auto opcode = 0; // chippyeight.fetchOpcode();
+            switch (opcode >> 12) {
+                case 0x1: 
+                break;
+
+                case 0x6:
+                break;
+
+                case 0x7:
+                break;
+
+                case 0xA:
+                break;
+
+                case 0xD:
+                break;
+            }
+            timeAccumulator -= actionInterval;
         }
 
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-        SDL_RenderClear(renderer);
-        
-        SDL_RenderPresent(renderer);
-        
-        auto opcode = chippyeight.fetchOpcode();
-        switch (opcode >> 12) {
-            case 0x1: 
-            break;
-
-            case 0x6:
-            break;
-
-            case 0x7:
-            break;
-
-            case 0xA:
-            break;
-
-            case 0xD:
-            break;
-        }
     }
 
     SDL_DestroyWindow(window);

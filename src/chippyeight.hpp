@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <array>
+#include <stack>
 
 class ChippyEight {
 private:
@@ -28,10 +29,13 @@ private:
     };
     std::array<uint8_t, 4096> memory{};
     std::array<uint8_t, 16> registers{};
+    uint8_t timerSound = 0;
+    uint8_t timerDelay = 0;
 
     uint16_t pc{0x200};
     uint16_t index{};
-
+    std::stack<uint16_t> subroutines{};
+    
 public:
     ChippyEight(const std::string& romPath);
     /**
@@ -42,3 +46,4 @@ public:
     uint16_t fetchOpcode();
 
 };
+
