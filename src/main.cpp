@@ -2,6 +2,7 @@
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_log.h>
+#include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_video.h>
@@ -14,15 +15,18 @@
 
 #include "chippyeight.hpp"
 
+const int SCALE = 10;
+
 struct App {
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
+    SDL_Texture* texture = nullptr;
     bool done = false;
 };
 
 bool start(App& app) {
     SDL_Init(SDL_INIT_VIDEO);
-    app.window = SDL_CreateWindow("Chippy Eight", 640, 480, SDL_WINDOW_VULKAN );
+    app.window = SDL_CreateWindow("Chippy Eight", SCREEN_WIDTH * SCALE, SCREEN_HEIGHT * SCALE, SDL_WINDOW_VULKAN );
     if (app.window == nullptr) {
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not create window: %s\n", SDL_GetError());
         return false;
@@ -39,13 +43,58 @@ bool start(App& app) {
         return false;
     };
     
+    app.texture = SDL_CreateTexture(app.renderer, SDL_PIXELFORMAT_INDEX8, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
+    if (app.texture == nullptr) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not create SDL streaming texture: %s\n", SDL_GetError());
+        return false;
+    }
+
+    if (!SDL_SetTextureScaleMode(app.texture, SDL_SCALEMODE_NEAREST)) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not set scale mode on texture: %s\n", SDL_GetError());
+        return false;
+    }
+
+    SDL_Palette* palette = SDL_CreatePalette(2);
+    if (!palette) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not create SDL palette: %s\n", SDL_GetError());
+        return false;
+    }
+
+    SDL_Color colors[2] = {
+        SDL_Color {
+            15,
+            15,
+            15,
+            255
+        },
+        SDL_Color {
+            255,
+            255,
+            255,
+            255
+        }
+    };
+    if (!SDL_SetPaletteColors(palette, colors, 0, 2)) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not set colors in SDL palette: %s\n", SDL_GetError());
+        return false;   
+    }
+
+    // why?
+    if (!SDL_SetTexturePalette(app.texture, palette)) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not set palette for SDL texture: %s\n", SDL_GetError());
+        return false;   
+    }
+
     return true;
 }
 
 void update(App& app, ChippyEight& chippyeight){
     auto opcode = 0; // chippyeight.fetchOpcode(); disabled for testing
     switch (opcode >> 12) {
-        case 0x1: 
+        case 0x1:
+            if (opcode == 0x00E0) {
+               chippyeight.clearScreen(); 
+            } 
         break;
 
         case 0x6:
@@ -63,10 +112,24 @@ void update(App& app, ChippyEight& chippyeight){
 }
 
 void render(App& app, const ChippyEight& chippyeight) {
-    SDL_SetRenderDrawColor(app.renderer, 0, 0, 0, 255);
     SDL_RenderClear(app.renderer);
-        
-    SDL_SetRenderDrawColor(app.renderer, 255, 255, 255, 255);
+    
+    void* dstPixels; 
+    int dstPitch;
+    if (SDL_LockTexture(app.texture, nullptr, &dstPixels, &dstPitch)) {
+        bool res = SDL_ConvertPixels(
+            SCREEN_WIDTH, SCREEN_HEIGHT,
+            SDL_PIXELFORMAT_INDEX1MSB, chippyeight.getBackBuffer().data(), (SCREEN_WIDTH + 7) / 8, // Source 1-bit array
+            SDL_PIXELFORMAT_INDEX8,  dstPixels,  dstPitch         // Destination GPU texture
+        );
+        if (!res) {
+            SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not convert pixels for backbuffer: %s\n", SDL_GetError());
+            return;
+        }
+        SDL_UnlockTexture(app.texture);
+    }
+
+    SDL_RenderTexture(app.renderer, app.texture, nullptr, nullptr);
     SDL_RenderPresent(app.renderer);
 }
 
@@ -111,6 +174,8 @@ int main(int argc, char *argv[]) {
 
     }
 
+    // we need to destroy the palette too? do we need to store this in the app? idk
+    SDL_DestroyTexture(app.texture);
     SDL_DestroyRenderer(app.renderer);
     SDL_DestroyWindow(app.window);
 

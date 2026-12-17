@@ -5,6 +5,9 @@
 #include <array>
 #include <stack>
 
+const int SCREEN_WIDTH = 64;
+const int SCREEN_HEIGHT = 32;
+
 class ChippyEight {
 private:
     // Does it make sense to put this here? given we copy it into the array we essentially have it double?
@@ -35,7 +38,10 @@ private:
     uint16_t pc{0x200};
     uint16_t index{};
     std::stack<uint16_t> subroutines{};
-    
+ 
+    // 64 x 32 screen size divided by 8 as each uint is 8 bits which in our case is equal to 8 pixels that could be on or off
+    // Alternatively it could be an array of bool without the div 8?
+    std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8> backBuffer{};
 public:
     ChippyEight(const std::string& romPath);
     /**
@@ -44,6 +50,14 @@ public:
      * @returns the current opcode under the PC
      */
     uint16_t fetchOpcode();
+
+    /**
+     * Clears the backbuffer (idk if I should even annotate these functions prob not rly)
+     */
+    void clearScreen();
+
+    // should I make the const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& a type? who knows not me, I do know I probavbly should but also it works like this so urgh
+    const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& getBackBuffer() const;
 
 };
 

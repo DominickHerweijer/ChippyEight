@@ -38,3 +38,12 @@ uint16_t ChippyEight::fetchOpcode() {
     pc += 2;
     return opcode;
 }
+
+void ChippyEight::clearScreen() {
+    // each u8 is 8 pixels; set to 00000000 meaning all pixels off
+    backBuffer.fill(0x00);
+}
+
+std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8> const & ChippyEight::getBackBuffer() const {
+    return backBuffer;
+}
