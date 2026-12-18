@@ -67,8 +67,26 @@ void ChippyEight::setIndex(uint16_t value) {
 void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) { 
     // 0xFF 0xAF we can index into a bit inside a byte have to figure out how to do that
     // we have to XOR by the values stored in memory and we take value bytes DXYN the N nybble out of memory starting at index
-    // then we XOR bytes starting at vrx vry for value rows 
-    for (uint16_t i = index; i <= index + value; i++) {
-        backBuffer[registers[vrx] + registers[vry]] 
+    // then we XOR bytes starting at vrx vry for value rows
+    // getting the bytes per row + 7 to deal with throwing away of the remainder otherwise only any multiple of 8 would find the right number
+    int bytesPerRow  = (SCREEN_WIDTH + 7) / 8;
+    int ypos = registers[vry];
+    int xpos = registers[vrx];
+    // multiply by the amount of bytes in the row to go to the correct y position
+    // eg: lets say we are at y=1 there and there are 8 bytes which means index 7 is the last index of the first row
+    // then doing 1 * 8 gives us the 1st index of the 2nd row  
+    int rowOffset = ypos * bytesPerRow;
+    // divide by the number of bits in a byte quite simple if our x is 16 we get 2 which is the highest bit in the 3rd byte of that row
+    int byteInRow = xpos / 8;
+    // combine offset and the byte in that row to get the correct index
+    int byteIndex = rowOffset + byteInRow;
+
+    // TODO: shift the bitmask in the index addr right by the offset of the bit index inside of the byte ie: if we are at bit 6 in the byte we >> 6 to only xor the last 2 bits 
+    // 1111 0011 we get 0000 0011 and then on the next byte we shift left by 8 - offset this getting us 2 in this case thus 1100 1100 getting us this mask
+    // eg:     
+    // 0000 0000 0000 0000
+    // 0000 0011 1100 1100 and as it shows it put the bitmask starting from the 6th bit of the first byte until the 6th bit of the 2nd byte (5 if 0 indexed ig)
+    for (uint16_t i = index; i < index + value; i++) {
+        uint8_t a = backBuffer[byteIndex];
     }
 }
