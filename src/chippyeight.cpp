@@ -65,10 +65,7 @@ void ChippyEight::setIndex(uint16_t value) {
 }
 
 void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) { 
-    // 0xFF 0xAF we can index into a bit inside a byte have to figure out how to do that
-    // we have to XOR by the values stored in memory and we take value bytes DXYN the N nybble out of memory starting at index
-    // then we XOR bytes starting at vrx vry for value rows
-    // getting the bytes per row + 7 to deal with throwing away of the remainder otherwise only any multiple of 8 would find the right number
+    // + 7 to deal with throwing away of the remainder otherwise only any multiple of 8 would find the right number
     int bytesPerRow  = (SCREEN_WIDTH + 7) / 8;
     int ypos = registers[vry];
     int xpos = registers[vrx];
