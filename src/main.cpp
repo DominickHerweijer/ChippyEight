@@ -89,24 +89,36 @@ bool start(App& app) {
 }
 
 void update(App& app, ChippyEight& chippyeight){
-    auto opcode = 0; // chippyeight.fetchOpcode(); disabled for testing
+    auto opcode = chippyeight.fetchOpcode();
     switch (opcode >> 12) {
+        case 0x0:
+            if (opcode == 0x00E0) { chippyeight.clearScreen(); } 
+        break;
+
         case 0x1:
-            if (opcode == 0x00E0) {
-               chippyeight.clearScreen(); 
-            } 
+            // bitwise and with 00001111 11111111 to keep NNN from the 1NNN instruction
+            chippyeight.setProgramCounter(opcode & 0x0FFF);
         break;
 
         case 0x6:
+            // bitwise and opcode with 0F00 to keep the 2nd nibble of the high byte and shift right to then get its value; 
+            // bitwise and opcode with 00FF to keep the value to put into the register
+            chippyeight.setVariableRegister((opcode & 0x0F00) >> 8, opcode & 0x00FF);
         break;
 
         case 0x7:
+            // bitwise and opcode with 0F00 to keep the 2nd nibble of the high byte and shift right to then get its value; 
+            // bitwise and opcode with 00FF to keep the value to put into the register
+            chippyeight.addValueToVariableRegister((opcode & 0x0F00) >> 8, opcode & 0x00FF);
         break;
 
         case 0xA:
+            // bitwise and with 00001111 11111111 to keep NNN from the ANNN instruction
+            chippyeight.setIndex(opcode & 0x0FFF);
         break;
 
         case 0xD:
+            chippyeight.drawSprite((opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4, opcode & 0x000F);
         break;
     }
 }

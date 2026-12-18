@@ -4,6 +4,7 @@
 #include <string>
 #include <array>
 #include <stack>
+#include <sys/types.h>
 
 const int SCREEN_WIDTH = 64;
 const int SCREEN_HEIGHT = 32;
@@ -36,7 +37,7 @@ private:
     uint8_t timerDelay = 0;
 
     uint16_t pc{0x200};
-    uint16_t index{};
+    uint16_t index = 0;
     std::stack<uint16_t> subroutines{};
  
     // 64 x 32 screen size divided by 8 as each uint is 8 bits which in our case is equal to 8 pixels that could be on or off
@@ -59,5 +60,10 @@ public:
     // should I make the const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& a type? who knows not me, I do know I probavbly should but also it works like this so urgh
     const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& getBackBuffer() const;
 
+    void setProgramCounter(uint16_t pc);
+    void setVariableRegister(uint8_t vr, uint8_t value);
+    void addValueToVariableRegister(uint8_t vr, uint8_t value);
+    void setIndex(uint16_t value);
+    void drawSprite(uint8_t vrx, uint8_t vry, uint8_t value);
 };
 

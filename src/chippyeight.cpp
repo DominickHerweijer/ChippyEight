@@ -47,3 +47,28 @@ void ChippyEight::clearScreen() {
 std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8> const & ChippyEight::getBackBuffer() const {
     return backBuffer;
 }
+
+void ChippyEight::setProgramCounter(uint16_t pc) {
+    this->pc = pc;
+}
+
+void ChippyEight::setVariableRegister(uint8_t vr, uint8_t value) {
+    registers[vr] = value;
+}
+
+void ChippyEight::addValueToVariableRegister(uint8_t vr, uint8_t value) {
+    registers[vr] += value;
+}
+
+void ChippyEight::setIndex(uint16_t value) {
+    index = value;
+}
+
+void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) { 
+    // 0xFF 0xAF we can index into a bit inside a byte have to figure out how to do that
+    // we have to XOR by the values stored in memory and we take value bytes DXYN the N nybble out of memory starting at index
+    // then we XOR bytes starting at vrx vry for value rows 
+    for (uint16_t i = index; i <= index + value; i++) {
+        backBuffer[registers[vrx] + registers[vry]] 
+    }
+}
