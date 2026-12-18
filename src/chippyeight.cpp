@@ -93,8 +93,8 @@ void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) {
         }
         
         // Increment the byteIndex and rowOffset bcs rowOffset is used to check if we go OOB in the shift left action
-        byteIndex += 8;
-        rowOffset += 8;
+        byteIndex += bytesPerRow;
+        rowOffset += bytesPerRow;
         if (byteIndex >= backBuffer.size()) { return; }
     }
 }
