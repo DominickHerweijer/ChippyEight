@@ -30,7 +30,7 @@ Opcodes that work so far:
 - `6XNN` set register VX
 - `7XNN` add to register VX
 - `ANNN` set the index register
-- `DXYN` draw, sort of... still working on the XOR part (DXYN is hard)
+- `DXYN` draw, ~~sort of... still working on the XOR part (DXYN is hard)~~
 
 Still to do:
 
