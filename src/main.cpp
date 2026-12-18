@@ -118,6 +118,9 @@ void update(App& app, ChippyEight& chippyeight){
         break;
 
         case 0xD:
+            // get the low nybble of the high byte and shift right by 8 X 
+            // get the high nybble of the low byte and shift right by 4
+            // get the low nybble of the low byte 
             chippyeight.drawSprite((opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4, opcode & 0x000F);
         break;
     }
