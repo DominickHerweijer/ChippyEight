@@ -12,8 +12,6 @@ Q	W	E	R
 A	S	D	F
 Z	X	C	V
 
-Implement bounds logic on drawing sprite
-Implement incrementing y axis when drawing sprites
-Fetch bitmasks from memory using the address stored in the index register + incrementing the addr for each row
-Implement XOR w the bitmask for drawing sprites correctly
+Check if any set bit for drawing is unset and then set VF to 01
+next opcode on the corax tests list
 

@@ -6,7 +6,7 @@
             "type": "lldb-dap",
             "request": "launch",
             "program": "${workspaceFolder}/build/chippy_eight",
-            "args": ["${workspaceFolder}/roms/IBM Logo.ch8"],
+            "args": ["${workspaceFolder}/roms/3-corax+.ch8"],
             // Stop lldb querying debuginfod.archlinux.org for every loaded library
             // (the NVIDIA driver libs made startup take 30+ seconds)
             "initCommands": [

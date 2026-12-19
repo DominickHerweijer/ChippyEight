@@ -93,11 +93,33 @@ void update(App& app, ChippyEight& chippyeight){
     switch (opcode >> 12) {
         case 0x0:
             if (opcode == 0x00E0) { chippyeight.clearScreen(); } 
+            // Pop the addr from the stack and set to PC to it
+            if (opcode == 0x00EE) { chippyeight.returnSubroutine(); }
         break;
 
         case 0x1:
             // bitwise and with 00001111 11111111 to keep NNN from the 1NNN instruction
             chippyeight.setProgramCounter(opcode & 0x0FFF);
+        break;
+
+        case 0x2: 
+            // push the incremented PC from fetchopcode onto stack and then set the PC to the addr in NNN
+            chippyeight.callSubroutine(opcode & 0x0FFF);
+        break;
+
+        case 0x3: 
+            // Skip the next instruction if vx is equal to NN
+            chippyeight.conditionalSkipValue(CompareType::EQUAL, (opcode & 0x0F00) >> 8, opcode & 0x00FF);
+        break;
+
+        case 0x4: 
+            // Skip the next instruction if vx is not equal NN
+            chippyeight.conditionalSkipValue(CompareType::NOTEQUAL, (opcode & 0x0F00) >> 8, opcode & 0x00FF);
+        break;
+
+        case 0x5:
+            // Skip the next instruction if vx is equal to vy
+            chippyeight.conditionalSkipRegister(CompareType::EQUAL, (opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4);
         break;
 
         case 0x6:
@@ -112,6 +134,11 @@ void update(App& app, ChippyEight& chippyeight){
             chippyeight.addValueToVariableRegister((opcode & 0x0F00) >> 8, opcode & 0x00FF);
         break;
 
+        case 0x9:
+            // Skip the next instruction if vx is not equal to vy
+            chippyeight.conditionalSkipRegister(CompareType::NOTEQUAL, (opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4);
+        break;
+
         case 0xA:
             // bitwise and with 00001111 11111111 to keep NNN from the ANNN instruction
             chippyeight.setIndex(opcode & 0x0FFF);
@@ -122,6 +149,11 @@ void update(App& app, ChippyEight& chippyeight){
             // get the high nybble of the low byte and shift right by 4
             // get the low nybble of the low byte 
             chippyeight.drawSprite((opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4, opcode & 0x000F);
+        break;
+
+        default:
+            // Need to find a neater way to log things but its ok for now
+            chippyeight.debugLog(opcode);
         break;
     }
 }

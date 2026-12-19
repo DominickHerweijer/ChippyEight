@@ -6,8 +6,12 @@
 #include <stack>
 #include <sys/types.h>
 
-const int SCREEN_WIDTH = 64;
-const int SCREEN_HEIGHT = 32;
+constexpr int SCREEN_WIDTH = 64;
+constexpr int SCREEN_HEIGHT = 32;
+enum CompareType {
+    EQUAL,
+    NOTEQUAL
+};
 
 class ChippyEight {
 private:
@@ -38,7 +42,8 @@ private:
 
     uint16_t pc{0x200};
     uint16_t index = 0;
-    std::stack<uint16_t> subroutines{};
+    // idk what to name this
+    std::stack<uint16_t> callstack{};
  
     // 64 x 32 screen size divided by 8 as each uint is 8 bits which in our case is equal to 8 pixels that could be on or off
     // Alternatively it could be an array of bool without the div 8?
@@ -52,18 +57,32 @@ public:
      */
     uint16_t fetchOpcode();
 
-    /**
-     * Clears the backbuffer (idk if I should even annotate these functions prob not rly)
-     */
-    void clearScreen();
-
     // should I make the const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& a type? who knows not me, I do know I probavbly should but also it works like this so urgh
     const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& getBackBuffer() const;
 
+    // should name these functions better to match the naming in the specification
+    // 00E0
+    void clearScreen();
+    // 00EE
+    void returnSubroutine();
+    // 1NNN
     void setProgramCounter(uint16_t pc);
+    // 2NNN
+    void callSubroutine(uint16_t pc);
+    // 3xNN && 4xNN || the names of skipvalue and skipregister suck bcs we are skipping the next instruction not a value or register we compare to a value or register
+    void conditionalSkipValue(CompareType ct, uint8_t vr, uint8_t value);
+    // 5xNN && 9xNN
+    void conditionalSkipRegister(CompareType ct, uint8_t vrx, uint8_t vry);
+    // 6xNN
     void setVariableRegister(uint8_t vr, uint8_t value);
+    // 7xNN
     void addValueToVariableRegister(uint8_t vr, uint8_t value);
+    // ANNN
     void setIndex(uint16_t value);
+    // DXYN
     void drawSprite(uint8_t vrx, uint8_t vry, uint8_t value);
+   
+    
+    void debugLog(uint16_t opcode);
 };
 

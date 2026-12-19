@@ -1,5 +1,6 @@
 #include "chippyeight.hpp"
 #include <cstdint>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -39,18 +40,65 @@ uint16_t ChippyEight::fetchOpcode() {
     return opcode;
 }
 
+std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8> const & ChippyEight::getBackBuffer() const {
+    return backBuffer;
+}
+
 void ChippyEight::clearScreen() {
     // each u8 is 8 pixels; set to 00000000 meaning all pixels off
     backBuffer.fill(0x00);
 }
 
-std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8> const & ChippyEight::getBackBuffer() const {
-    return backBuffer;
-}
+void ChippyEight::returnSubroutine() {
+    // Pop the pc to return to from the stack and set the PC to that addr
+    uint16_t pc = callstack.top();
+    callstack.pop();
+    setProgramCounter(pc);
+};
 
 void ChippyEight::setProgramCounter(uint16_t pc) {
     this->pc = pc;
 }
+
+void ChippyEight::callSubroutine(uint16_t pc) {
+    // Push the current PC to the stack and then set the the PC to NNN 
+    callstack.push(this->pc);
+    setProgramCounter(pc);
+}
+
+void ChippyEight::conditionalSkipValue(CompareType ct, uint8_t vr, uint8_t value) {
+    switch (ct) {
+        case CompareType::EQUAL:
+            if (registers[vr] == value) {
+                pc += 2;
+            }
+        return;
+
+        case CompareType::NOTEQUAL:
+            if (registers[vr] != value) {
+                pc += 2;
+            }
+        return;
+    }
+    throw std::runtime_error("Insane that you managed to hit this?");
+}
+
+void ChippyEight::conditionalSkipRegister(CompareType ct, uint8_t vrx, uint8_t vry) {
+    switch (ct) {
+        case CompareType::EQUAL:
+            if (registers[vrx] == registers[vry]) {
+                pc += 2;
+            }
+        return;
+
+        case CompareType::NOTEQUAL:
+            if (registers[vrx] != registers[vry]) {
+                pc += 2;
+            }
+        return;
+    }
+    throw std::runtime_error("Insane that you managed to hit this?");
+};
 
 void ChippyEight::setVariableRegister(uint8_t vr, uint8_t value) {
     registers[vr] = value;
@@ -98,3 +146,7 @@ void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) {
         if (byteIndex >= backBuffer.size()) { return; }
     }
 }
+
+void ChippyEight::debugLog(uint16_t opcode) {
+    std::cout << std::format("OP code: {:X} | Stack size: {}", opcode, callstack.size()) << std::endl;
+};

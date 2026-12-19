@@ -37,3 +37,7 @@ Still to do:
 - the rest of the opcodes
 - input, mapping the COSMAC keypad onto the left side of the keyboard (1234 / QWER / ASDF / ZXCV)
 - timers and sound probably?
+
+Progress images 2026-12-19:
+![IBM logo](images/IBM_LOGO.png)
+![3-corax chip-8 test results](images/CHIP_8_TEST_RESULTS.png)
