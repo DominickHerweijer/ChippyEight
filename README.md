@@ -26,9 +26,15 @@ Pass the path to a rom as the first argument, there are a few in `roms/` to try 
 Opcodes that work so far:
 
 - `00E0` clear the screen
+- `00EE` return from subroutine
 - `1NNN` jump
+- `2NNN` call subroutine
+- `3XNN` skip if VX == NN
+- `4XNN` skip if VX != NN
+- `5XY0` skip if VX == VY
 - `6XNN` set register VX
 - `7XNN` add to register VX
+- `9XY0` skip if VX != VY
 - `ANNN` set the index register
 - `DXYN` draw, ~~sort of... still working on the XOR part (DXYN is hard)~~ NAH IT WORKS WOOOOOOOOOO
 

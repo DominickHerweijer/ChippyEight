@@ -12,6 +12,5 @@ Q	W	E	R
 A	S	D	F
 Z	X	C	V
 
-Check if any set bit for drawing is unset and then set VF to 01
 next opcode on the corax tests list
 
