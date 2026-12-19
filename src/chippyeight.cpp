@@ -113,6 +113,10 @@ void ChippyEight::setIndex(uint16_t value) {
 }
 
 void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) { 
+    // Reset the VF flag
+    registers[0xF] = 0;
+    uint8_t shouldSetFlag = 0;
+    
     // + 7 to deal with throwing away of the remainder otherwise only any multiple of 8 would find the right number
     int bytesPerRow  = (SCREEN_WIDTH + 7) / 8;
     int ypos = registers[vry] % SCREEN_HEIGHT;
@@ -135,16 +139,20 @@ void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) {
         // eg:     
         // 0000 0000 0000 0000
         // 0000 0011 1100 1100 and as it shows it put the bitmask starting from the 6th bit of the first byte until the 6th bit of the 2nd byte (5 if 0 indexed ig)
+        shouldSetFlag                   |= backBuffer[byteIndex] & (bitMask >> bitOffset);
         backBuffer[byteIndex]           ^= bitMask >> bitOffset;
         if (byteIndex + 1 < rowOffset + bytesPerRow) {
+            shouldSetFlag               |= backBuffer[byteIndex + 1] & (bitMask << (8 - bitOffset));
             backBuffer[(byteIndex + 1)] ^= bitMask << (8 - bitOffset);
         }
         
         // Increment the byteIndex and rowOffset bcs rowOffset is used to check if we go OOB in the shift left action
         byteIndex += bytesPerRow;
         rowOffset += bytesPerRow;
-        if (byteIndex >= backBuffer.size()) { return; }
+        if (byteIndex >= backBuffer.size()) { break; }
     }
+
+    if (shouldSetFlag) { registers[0xF] = 1; }
 }
 
 void ChippyEight::debugLog(uint16_t opcode) {
