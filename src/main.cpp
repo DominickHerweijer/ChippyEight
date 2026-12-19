@@ -214,11 +214,9 @@ int main(int argc, char *argv[]) {
         
         while (timeAccumulator >= actionInterval) {
             update(app, chippyeight);
-            render(app, chippyeight);
-            
             timeAccumulator -= actionInterval;
         }
-
+        render(app, chippyeight);
     }
 
     // we need to destroy the palette too? do we need to store this in the app? idk
