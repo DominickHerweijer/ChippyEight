@@ -81,6 +81,8 @@ public:
     void operateOnRegister(uint8_t operationByte, uint8_t vrx, uint8_t vry);
     // ANNN
     void setIndex(uint16_t value);
+    // CxNN 
+    void setVariableRegisterRandomByte(uint8_t vr, uint16_t nn);
     // DXYN
     void drawSprite(uint8_t vrx, uint8_t vry, uint8_t value);
    

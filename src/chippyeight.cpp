@@ -1,8 +1,10 @@
 #include "chippyeight.hpp"
+#include <chrono>
 #include <cstdint>
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <random>
 #include <string>
 #include <stdexcept>
 
@@ -180,6 +182,18 @@ void ChippyEight::operateOnRegister(uint8_t operationByte, uint8_t vrx, uint8_t 
 
 void ChippyEight::setIndex(uint16_t value) {
     index = value;
+}
+
+void ChippyEight::setVariableRegisterRandomByte(uint8_t vr, uint16_t nn) {
+    // Pseudo random number as we don't need ultimate randomness
+    unsigned int seed = std::chrono::system_clock::now().time_since_epoch().count();
+    std::minstd_rand gen(seed);
+
+    // Define the inclusive range [0, 255]
+    std::uniform_int_distribution<int> dist(0, 255);
+    uint8_t rd_byte = dist(gen);
+
+    registers[vr] = rd_byte & nn;
 }
 
 void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) { 

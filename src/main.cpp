@@ -149,6 +149,11 @@ void update(App& app, ChippyEight& chippyeight){
             chippyeight.setIndex(opcode & 0x0FFF);
         break;
 
+        case 0xC:
+            // Get the register to store the random byte in and the byte to bitwise and with
+            chippyeight.setVariableRegisterRandomByte((opcode & 0xF00) >> 8, opcode & 0x00FF);
+        break;
+
         case 0xD:
             // get the low nybble of the high byte and shift right by 8 X 
             // get the high nybble of the low byte and shift right by 4
