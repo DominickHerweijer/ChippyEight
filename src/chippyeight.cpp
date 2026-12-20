@@ -184,6 +184,10 @@ void ChippyEight::setIndex(uint16_t value) {
     index = value;
 }
 
+void ChippyEight::setProgramCounterWithOffset(uint16_t pc) {
+    this->pc = pc + registers[0x0];
+}
+
 void ChippyEight::setVariableRegisterRandomByte(uint8_t vr, uint16_t nn) {
     // Pseudo random number as we don't need ultimate randomness
     unsigned int seed = std::chrono::system_clock::now().time_since_epoch().count();
@@ -237,6 +241,10 @@ void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) {
     }
 
     if (shouldSetFlag) { registers[0xF] = 1; }
+}
+
+void miscOperations(uint8_t operationByte, uint8_t vr) {
+    
 }
 
 void ChippyEight::debugLog(uint16_t opcode) {

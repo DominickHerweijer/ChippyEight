@@ -149,6 +149,10 @@ void update(App& app, ChippyEight& chippyeight){
             chippyeight.setIndex(opcode & 0x0FFF);
         break;
 
+        case 0xB:
+            chippyeight.setProgramCounterWithOffset(opcode & 0x0FFF);
+        break;
+
         case 0xC:
             // Get the register to store the random byte in and the byte to bitwise and with
             chippyeight.setVariableRegisterRandomByte((opcode & 0xF00) >> 8, opcode & 0x00FF);

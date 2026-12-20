@@ -12,5 +12,15 @@ Q	W	E	R
 A	S	D	F
 Z	X	C	V
 
-next opcode on the corax tests list
+next opcode on the corax tests list: 0xF*** and 0xE***
 
+fix to something like
+class ChippyEight {
+public:
+    void step();                            
+    void tickTimers();                      
+    void setKey(uint8_t key, bool pressed); 
+    const auto& getBackBuffer() const;
+private:
+    // functions named by spec and removing the merges probably
+};

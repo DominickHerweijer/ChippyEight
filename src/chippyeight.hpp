@@ -37,6 +37,8 @@ private:
     };
     std::array<uint8_t, 4096> memory{};
     std::array<uint8_t, 16> registers{};
+    // Idk if this is rly want I want to end up doing? maybe bitset or array bool is better
+    uint16_t keypad = 0;
     uint8_t timerSound = 0;
     uint8_t timerDelay = 0;
 
@@ -81,10 +83,14 @@ public:
     void operateOnRegister(uint8_t operationByte, uint8_t vrx, uint8_t vry);
     // ANNN
     void setIndex(uint16_t value);
+    // BNNN
+    void setProgramCounterWithOffset(uint16_t pc);
     // CxNN 
     void setVariableRegisterRandomByte(uint8_t vr, uint16_t nn);
     // DXYN
     void drawSprite(uint8_t vrx, uint8_t vry, uint8_t value);
+    // Fx**
+    void miscOperations(uint8_t operationByte, uint8_t vr);
    
     
     void debugLog(uint16_t opcode);
