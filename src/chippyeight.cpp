@@ -108,6 +108,76 @@ void ChippyEight::addValueToVariableRegister(uint8_t vr, uint8_t value) {
     registers[vr] += value;
 }
 
+void ChippyEight::operateOnRegister(uint8_t operationByte, uint8_t vrx, uint8_t vry) {
+    switch (operationByte) {
+        
+        case 0x0:
+            registers[vrx] = registers[vry];
+        break;
+
+        // 0x1, 0x2, 0x3 seem to need setting of vF to 0 bcs of a quirk in the cosmac VIP
+        case 0x1:
+            registers[vrx] |= registers[vry];
+            registers[0xF] = 0;
+        break;
+
+        case 0x2: 
+            registers[vrx] &= registers[vry];
+            registers[0xF] = 0;
+        break;
+
+        case 0x3:
+            registers[vrx] ^= registers[vry];
+            registers[0xF] = 0;
+        break;
+
+        // Supposedly I have to add {} here to make the scope clear to the compiler? case blocks are not scoped? I don't rly understand
+        case 0x4: {
+            uint16_t sum = registers[vrx] + registers[vry];
+            registers[vrx] = sum;
+            registers[0xF] = (sum > 0xFF) ? 1 : 0;
+        }
+        break;
+
+        case 0x5: {
+            // borrow if vx is larger or equal to vy then subtract vy from vx store it in vx and set the flag
+            uint8_t flag = registers[vrx] >= registers[vry];
+            registers[vrx] -= registers[vry];
+            registers[0xF] = flag;
+        }
+        break;
+
+        case 0x6: {
+            // Take the least significant bit store it as a flag and shift vy left by 1 and store it in vrx setting the flag on vf
+            uint8_t flag = registers[vry] & 0x1;
+            registers[vrx] = registers[vry] >> 1;
+            registers[0xF] = flag;
+        } 
+        break;
+
+        case 0x7: {
+            // borrow if vy is larger or equal to vx then subtract vx from vy store it in vx and set the flag
+            uint8_t flag = registers[vry] >= registers[vrx];
+            registers[vrx] = registers[vry] - registers[vrx];
+            registers[0xF] = flag;
+        }
+        break;
+
+        case 0xE: {
+            // Take the most significant bit store it as a flag and shift vy right by 1 and store it in vrx setting the flag on vf
+            uint8_t flag = (registers[vry] >> 7) & 0x1;
+            registers[vrx] = registers[vry] << 1;
+            registers[0xF] = flag;
+        }
+        break;
+
+        default:
+            throw std::runtime_error("Insane that you managed to hit this? 8");
+        break;
+        
+    }
+}
+
 void ChippyEight::setIndex(uint16_t value) {
     index = value;
 }

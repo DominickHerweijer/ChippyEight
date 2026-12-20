@@ -77,6 +77,8 @@ public:
     void setVariableRegister(uint8_t vr, uint8_t value);
     // 7xNN
     void addValueToVariableRegister(uint8_t vr, uint8_t value);
+    // 8xy0 8xy1 8xy2 8xy3 8xy4 8xy5 8xy6 8xy7 8xyE 
+    void operateOnRegister(uint8_t operationByte, uint8_t vrx, uint8_t vry);
     // ANNN
     void setIndex(uint16_t value);
     // DXYN

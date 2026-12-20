@@ -134,6 +134,11 @@ void update(App& app, ChippyEight& chippyeight){
             chippyeight.addValueToVariableRegister((opcode & 0x0F00) >> 8, opcode & 0x00FF);
         break;
 
+        case 0x8:
+            // Pass the least significant nibble to the function to be able to infer the operation we have to do and the respective addresses to the function
+            chippyeight.operateOnRegister(opcode & 0x000F, (opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4);
+        break;
+
         case 0x9:
             // Skip the next instruction if vx is not equal to vy
             chippyeight.conditionalSkipRegister(CompareType::NOTEQUAL, (opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4);
