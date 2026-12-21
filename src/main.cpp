@@ -233,10 +233,12 @@ int main(int argc, char *argv[]) {
                 }
             }
 
+            chippyeight.decrementTimers();
+            
             for (int i = 0; i < 11; i++) {
                 update(app, chippyeight);
             }
-            
+        
             render(app, chippyeight);    
             timeAccumulator -= actionInterval;
         }

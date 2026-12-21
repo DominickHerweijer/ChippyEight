@@ -60,6 +60,8 @@ public:
      */
     uint16_t fetchOpcode();
 
+    void decrementTimers();
+
     // should I make the const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& a type? who knows not me, I do know I probavbly should but also it works like this so urgh
     const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& getBackBuffer() const;
 

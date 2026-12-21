@@ -43,6 +43,11 @@ uint16_t ChippyEight::fetchOpcode() {
     return opcode;
 }
 
+void ChippyEight::decrementTimers() {
+    if (delayTimer > 0) { delayTimer--; }
+    if (soundTimer > 0) { soundTimer--; }
+}
+
 std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8> const & ChippyEight::getBackBuffer() const {
     return backBuffer;
 }
