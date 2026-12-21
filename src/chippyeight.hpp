@@ -39,8 +39,8 @@ private:
     std::array<uint8_t, 16> registers{};
     // Idk if this is rly want I want to end up doing? maybe bitset or array bool is better
     uint16_t keypad = 0;
-    uint8_t timerSound = 0;
-    uint8_t timerDelay = 0;
+    uint8_t soundTimer = 0;
+    uint8_t delayTimer = 0;
 
     uint16_t pc{0x200};
     uint16_t index = 0;

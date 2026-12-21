@@ -165,6 +165,10 @@ void update(App& app, ChippyEight& chippyeight){
             chippyeight.drawSprite((opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4, opcode & 0x000F);
         break;
 
+        case 0xF:
+            chippyeight.miscOperations(opcode & 0x00FF, (opcode & 0x0F00) >> 8);
+        break;
+
         default:
             // Need to find a neater way to log things but its ok for now
             chippyeight.debugLog(opcode);
@@ -206,17 +210,10 @@ int main(int argc, char *argv[]) {
     ChippyEight chippyeight(path);
     
     Uint64 lastTime = SDL_GetTicks(), currentTime;
-    const double actionsPerSecond = 700.0;
+    const double actionsPerSecond = 60.0;
     const double actionInterval = 1.0 / actionsPerSecond;
     double timeAccumulator = 0.0;
     while (!app.done) {
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
-                app.done = true;
-            }
-        }
-        
         // Whatever I will see if this works when I get to a point where I can play games? Also I should just turn this into an update loop probably? update(double deltaTime)? 
         currentTime = SDL_GetTicks();
         double deltaTime = (currentTime - lastTime) / 1000.0f;
@@ -227,10 +224,20 @@ int main(int argc, char *argv[]) {
         timeAccumulator += deltaTime;
         
         while (timeAccumulator >= actionInterval) {
-            update(app, chippyeight);
+            SDL_Event event;
+            while (SDL_PollEvent(&event)) {
+                if (event.type == SDL_EVENT_QUIT) {
+                    app.done = true;
+                }
+            }
+
+            for (int i = 0; i < 11; i++) {
+                update(app, chippyeight);
+            }
+            
+            render(app, chippyeight);    
             timeAccumulator -= actionInterval;
         }
-        render(app, chippyeight);
     }
 
     // we need to destroy the palette too? do we need to store this in the app? idk

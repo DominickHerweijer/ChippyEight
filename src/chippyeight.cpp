@@ -31,7 +31,7 @@ ChippyEight::ChippyEight(const std::string& romPath) {
     }
 
     // Copy the fontdata into the memory array at index 0x50? Expirement SUCCESS WOOO
-    std::copy(std::begin(fontdata), std::end(fontdata), std::begin(memory) + 0x50);
+    std::copy(std::begin(fontdata), std::end(fontdata), std::begin(memory));
 }
 
 uint16_t ChippyEight::fetchOpcode() {
@@ -243,8 +243,62 @@ void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) {
     if (shouldSetFlag) { registers[0xF] = 1; }
 }
 
-void miscOperations(uint8_t operationByte, uint8_t vr) {
-    
+void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
+    switch(operationByte) {
+        case 0x07: 
+            registers[vr] = delayTimer;
+        break;
+
+        // case 0x0A:
+        //     // Stub not dealing with input rn
+        // break;
+
+        case 0x15:
+            delayTimer = registers[vr];
+        break;
+
+        case 0x18:
+            soundTimer = registers[vr];
+        break;
+
+        case 0x1E:
+            index += registers[vr];
+        break;
+
+        case 0x29:
+            index = (registers[vr] & 0x0F) * 5;
+        break;
+
+        case 0x33:
+            memory[index]     =  registers[vr] / 100;
+            memory[index + 1] = (registers[vr] / 10) % 10;
+            memory[index + 2] =  registers[vr] % 10; 
+        break;
+
+        case 0x55: {
+            int i = 0;
+            uint8_t target = vr & 0x0F; 
+            while  (i <= target) {
+                memory[index] = registers[i];
+
+                index++;
+                i++;
+            }
+        }
+        break;
+
+        case 0x65: {
+            int i = 0;
+            uint8_t target = vr & 0x0F; 
+            while  (i <= target) {
+                registers[i] = memory[index];
+
+                index++;
+                i++;
+            }
+        }
+        break;
+    }
 }
 
 void ChippyEight::debugLog(uint16_t opcode) {
