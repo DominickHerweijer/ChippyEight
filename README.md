@@ -54,5 +54,5 @@ Still to do:
 - timers and sound probably?
 
 Progress images 2026-12-21:
-![3-corax chip-8 test results](images/CHIP_8_TEST_CORAX_RESULTS.png.png)
+![3-corax chip-8 test results](images/CHIP_8_TEST_CORAX_RESULTS.png)
 ![IBM logo](images/CHIP_8_TEST_FLAGS_RESULT.png)
