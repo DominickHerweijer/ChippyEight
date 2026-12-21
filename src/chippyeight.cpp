@@ -1,4 +1,5 @@
 #include "chippyeight.hpp"
+#include <SDL3/SDL_timer.h>
 #include <chrono>
 #include <cstdint>
 #include <format>
@@ -249,9 +250,23 @@ void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
             registers[vr] = delayTimer;
         break;
 
-        // case 0x0A:
-        //     // Stub not dealing with input rn
-        // break;
+        case 0x0A: {
+            bool done = false;
+            uint8_t held_key = 0;
+            int i = 0;
+            for (;;) {
+                i = (i + 1) % 16;
+                if (keypad[i]) {
+                    held_key = i;
+                    break;
+                }
+            }
+
+            while (keypad[held_key]) {
+                SDL_Delay(1);
+            }
+        }
+        break;
 
         case 0x15:
             delayTimer = registers[vr];

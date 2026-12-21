@@ -1,5 +1,6 @@
 #pragma once
 
+#include <bitset>
 #include <cstdint>
 #include <string>
 #include <array>
@@ -38,7 +39,7 @@ private:
     std::array<uint8_t, 4096> memory{};
     std::array<uint8_t, 16> registers{};
     // Idk if this is rly want I want to end up doing? maybe bitset or array bool is better
-    uint16_t keypad = 0;
+    std::bitset<16> keypad{};
     uint8_t soundTimer = 0;
     uint8_t delayTimer = 0;
 
