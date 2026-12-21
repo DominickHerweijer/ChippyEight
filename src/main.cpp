@@ -166,6 +166,8 @@ void update(App& app, ChippyEight& chippyeight){
         break;
 
         case 0xF:
+            // Get the low byte of the opcode as that tells us which instruction to execute
+            // Get the low nybble of the high byte which tells us the register we need
             chippyeight.miscOperations(opcode & 0x00FF, (opcode & 0x0F00) >> 8);
         break;
 

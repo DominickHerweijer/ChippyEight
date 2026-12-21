@@ -297,8 +297,7 @@ void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
         case 0x55: {
             // incrementing index here is a cosmac vip quirk, modern interpreters leave index alone
             int i = 0;
-            uint8_t target = vr & 0x0F; 
-            while  (i <= target) {
+            while  (i <= vr) {
                 memory[index] = registers[i];
 
                 index++;
@@ -310,8 +309,7 @@ void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
         case 0x65: {
             // same quirk as FX55 where index gets incremented
             int i = 0;
-            uint8_t target = vr & 0x0F; 
-            while  (i <= target) {
+            while  (i <= vr) {
                 registers[i] = memory[index];
 
                 index++;
