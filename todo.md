@@ -24,3 +24,6 @@ public:
 private:
     // functions named by spec and removing the merges probably
 };
+
+FX0A: don't loop in the opcode like rn, do a pseudo interrupt instead?
+store a vx pointer, then next frame prior to the cycle loop do the state checks (pressed -> released) and clear the pointer

@@ -31,7 +31,7 @@ ChippyEight::ChippyEight(const std::string& romPath) {
         throw std::runtime_error("Failed to read ROM");
     }
 
-    // Copy the fontdata into the memory array at index 0x50? Expirement SUCCESS WOOO
+    // Copy the fontdata into the start of the memory array, used to be 0x50 but 0x0 is easier bcs then FX29 doesn't need an offset
     std::copy(std::begin(fontdata), std::end(fontdata), std::begin(memory));
 }
 
@@ -151,7 +151,8 @@ void ChippyEight::operateOnRegister(uint8_t operationByte, uint8_t vrx, uint8_t 
         break;
 
         case 0x6: {
-            // Take the least significant bit store it as a flag and shift vy left by 1 and store it in vrx setting the flag on vf
+            // Take the least significant bit store it as a flag and shift vy right by 1 and store it in vrx setting the flag on vf
+            // using vy instead of vx is a cosmac vip quirk, later interpreters shift vx in place
             uint8_t flag = registers[vry] & 0x1;
             registers[vrx] = registers[vry] >> 1;
             registers[0xF] = flag;
@@ -167,7 +168,8 @@ void ChippyEight::operateOnRegister(uint8_t operationByte, uint8_t vrx, uint8_t 
         break;
 
         case 0xE: {
-            // Take the most significant bit store it as a flag and shift vy right by 1 and store it in vrx setting the flag on vf
+            // Take the most significant bit store it as a flag and shift vy left by 1 and store it in vrx setting the flag on vf
+            // same cosmac vip quirk as 0x6 where we use vy
             uint8_t flag = (registers[vry] >> 7) & 0x1;
             registers[vrx] = registers[vry] << 1;
             registers[0xF] = flag;
@@ -251,20 +253,20 @@ void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
         break;
 
         case 0x0A: {
-            bool done = false;
-            uint8_t held_key = 0;
-            int i = 0;
-            for (;;) {
-                i = (i + 1) % 16;
-                if (keypad[i]) {
-                    held_key = i;
-                    break;
-                }
-            }
+            // bool done = false;
+            // uint8_t held_key = 0;
+            // int i = 0;
+            // for (;;) {
+            //     i = (i + 1) % 16;
+            //     if (keypad[i]) {
+            //         held_key = i;
+            //         break;
+            //     }
+            // }
 
-            while (keypad[held_key]) {
-                SDL_Delay(1);
-            }
+            // while (keypad[held_key]) {
+            //     SDL_Delay(1);
+            // }
         }
         break;
 
@@ -281,16 +283,19 @@ void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
         break;
 
         case 0x29:
+            // each font char is 5 bytes and the font starts at 0x0 so the char times 5 is the addr of that char
             index = (registers[vr] & 0x0F) * 5;
         break;
 
         case 0x33:
+            // BCD, store the hundreds tens and ones of vx in index, index + 1 and index + 2
             memory[index]     =  registers[vr] / 100;
             memory[index + 1] = (registers[vr] / 10) % 10;
             memory[index + 2] =  registers[vr] % 10; 
         break;
 
         case 0x55: {
+            // incrementing index here is a cosmac vip quirk, modern interpreters leave index alone
             int i = 0;
             uint8_t target = vr & 0x0F; 
             while  (i <= target) {
@@ -303,6 +308,7 @@ void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
         break;
 
         case 0x65: {
+            // same quirk as FX55 where index gets incremented
             int i = 0;
             uint8_t target = vr & 0x0F; 
             while  (i <= target) {
