@@ -12,9 +12,7 @@ Q	W	E	R
 A	S	D	F
 Z	X	C	V
 
-next opcode on the corax tests list: 0xF*** and 0xE***
-
-fix to something like
+refactor to something like
 class ChippyEight {
 public:
     void step();                            
@@ -26,4 +24,5 @@ private:
 };
 
 FX0A: don't loop in the opcode like rn, do a pseudo interrupt instead?
+still do 0xE***
 store a vx pointer, then next frame prior to the cycle loop do the state checks (pressed -> released) and clear the pointer
