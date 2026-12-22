@@ -20,11 +20,17 @@
 
 const int SCALE = 10;
 
+constexpr int SAMPLE_RATE = 8000;
+
 struct App {
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
     SDL_Texture* texture = nullptr;
     SDL_AudioStream* stream = nullptr;
+    // The pitch of the beep in Hz
+    float soundFrequency = 440.0f;
+    // How far we are into the current wave from 0 to 1, we keep this between frames otherwise you hear clicks
+    float audioPhase = 0.0f;
 
     bool done = false;
 };
@@ -94,7 +100,7 @@ bool start(App& app) {
     SDL_AudioSpec spec;
     spec.channels = 1;
     spec.format = SDL_AUDIO_F32;
-    spec.freq = 8000;
+    spec.freq = SAMPLE_RATE;
     app.stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
     if (!app.stream) {
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Couldn't create audio stream: %s", SDL_GetError());
@@ -228,6 +234,31 @@ void render(App& app, const ChippyEight& chippyeight) {
     SDL_RenderPresent(app.renderer);
 }
 
+void playSound(App& app) {
+    // Keep 3 frames of audio queued so it doesn't run dry when a frame takes a bit longer
+    constexpr int maxSamples = SAMPLE_RATE / 60 * 3;
+    constexpr float volume = 0.1f;
+
+    // SDL gives us the queued amount in bytes so divide by the size of a sample, then only fill up what is missing
+    const int queued = SDL_GetAudioStreamQueued(app.stream) / static_cast<int>(sizeof(float));
+    const int needed = maxSamples - queued;
+    if (needed <= 0) { return; }
+
+    // How much of the wave we move forward per sample
+    const float step = app.soundFrequency / SAMPLE_RATE;
+    float samples[maxSamples];
+    for (int i = 0; i < needed; i++) {
+        // Square wave, first half of the wave is high and the second half is low
+        samples[i] = app.audioPhase < 0.5f ? volume : -volume;
+        app.audioPhase += step;
+        if (app.audioPhase >= 1.0f) { app.audioPhase -= 1.0f; }
+    }
+
+    if (!SDL_PutAudioStreamData(app.stream, samples, needed * static_cast<int>(sizeof(float)))) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Couldn't put data in audio stream: %s", SDL_GetError());
+    }
+}
+
 // The index in the array is the chip 8 key and the value is the key on our keyboard, thats why the order looks weird
 // 1 2 3 C    1 2 3 4
 // 4 5 6 D -> Q W E R
@@ -307,7 +338,7 @@ int main(int argc, char *argv[]) {
 
             chippyeight.decrementTimers();
             if (chippyeight.getSoundTimer()) {
-                
+                playSound(app);
             }
 
             for (int i = 0; i < 11; i++) {
@@ -322,6 +353,7 @@ int main(int argc, char *argv[]) {
     }
 
     // we need to destroy the palette too? do we need to store this in the app? idk
+    SDL_DestroyAudioStream(app.stream);
     SDL_DestroyTexture(app.texture);
     SDL_DestroyRenderer(app.renderer);
     SDL_DestroyWindow(app.window);
