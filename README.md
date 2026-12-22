@@ -40,18 +40,22 @@ Opcodes that work so far:
 - `BNNN` jump with offset V0
 - `CXNN` random byte & NN
 - `DXYN` draw, ~~sort of... still working on the XOR part (DXYN is hard)~~ NAH IT WORKS WOOOOOOOOOO
+- `EX9E` / `EXA1` skip if key is (not) pressed
+- `FX0A` wait for key
 - `FX07`, `FX15`, `FX18` get/set the delay and sound timer
 - `FX1E` add VX to the index
 - `FX29` point the index at the font char in VX
 - `FX33` BCD of VX into memory
 - `FX55` / `FX65` store/load registers, with the COSMAC VIP quirk of incrementing the index
 
+Other things that work:
+
+- input, with the COSMAC keypad mapped onto the left side of the keyboard (1234 / QWER / ASDF / ZXCV)
+- timers and sound
+
 Still to do:
 
-- `FX0A` wait for key, going to do a pseudo interrupt instead of looping in the opcode
-- `EX9E` / `EXA1` skip if key is (not) pressed
-- input, mapping the COSMAC keypad onto the left side of the keyboard (1234 / QWER / ASDF / ZXCV)
-- timers and sound probably?
+- fix the OOB errors
 
 Progress images 2026-12-21:
 ![3-corax chip-8 test results](images/CHIP_8_TEST_CORAX_RESULTS.png)
