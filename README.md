@@ -39,7 +39,7 @@ Opcodes that work so far:
 - `ANNN` set the index register
 - `BNNN` jump with offset V0
 - `CXNN` random byte & NN
-- `DXYN` draw, ~~sort of... still working on the XOR part (DXYN is hard)~~ NAH IT WORKS WOOOOOOOOOO
+- `DXYN` draw, with the COSMAC VIP quirk of only drawing one sprite per frame
 - `EX9E` / `EXA1` skip if key is (not) pressed
 - `FX0A` wait for key
 - `FX07`, `FX15`, `FX18` get/set the delay and sound timer
