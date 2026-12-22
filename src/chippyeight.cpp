@@ -43,9 +43,21 @@ uint16_t ChippyEight::fetchOpcode() {
     return opcode;
 }
 
+const uint8_t& ChippyEight::getSoundTimer() {
+    return soundTimer;
+}
+
 void ChippyEight::decrementTimers() {
     if (delayTimer > 0) { delayTimer--; }
     if (soundTimer > 0) { soundTimer--; }
+}
+
+void ChippyEight::keyUp(uint8_t keyIndex) {
+    keypad[keyIndex] = 0;
+}
+
+void ChippyEight::keyDown(uint8_t keyIndex) {
+    keypad[keyIndex] = 1;
 }
 
 std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8> const & ChippyEight::getBackBuffer() const {
@@ -251,28 +263,30 @@ void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) {
     if (shouldSetFlag) { registers[0xF] = 1; }
 }
 
+void ChippyEight::conditionalSkipOnKeyState(uint8_t operationByte, uint8_t vr) {
+    // Check if the key with index in Vx is pressed down or not; we have to bitwise and to guarantee no OOB
+    const bool keyState = keypad[(registers[vr] & 0x0F)];
+    switch(operationByte) {
+        case 0x9E:
+            if (!keyState) { return; }
+            setProgramCounter(this->pc + 2);
+        break;
+
+        case 0xA1:
+            if (keyState) { return; }
+            setProgramCounter(this->pc + 2);
+        break;
+    }
+}
+
 void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
     switch(operationByte) {
         case 0x07: 
             registers[vr] = delayTimer;
         break;
 
-        case 0x0A: {
-            // bool done = false;
-            // uint8_t held_key = 0;
-            // int i = 0;
-            // for (;;) {
-            //     i = (i + 1) % 16;
-            //     if (keypad[i]) {
-            //         held_key = i;
-            //         break;
-            //     }
-            // }
-
-            // while (keypad[held_key]) {
-            //     SDL_Delay(1);
-            // }
-        }
+        case 0x0A: 
+            Fx0A_Pointer = &registers[vr];
         break;
 
         case 0x15:

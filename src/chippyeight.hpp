@@ -36,6 +36,7 @@ private:
         0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
         0xF0, 0x80, 0xF0, 0x80, 0x80  // F
     };
+
     std::array<uint8_t, 4096> memory{};
     std::array<uint8_t, 16> registers{};
     // Idk if this is rly want I want to end up doing? maybe bitset or array bool is better
@@ -60,7 +61,11 @@ public:
      */
     uint16_t fetchOpcode();
 
+    const uint8_t& getSoundTimer();
     void decrementTimers();
+
+    void keyUp(uint8_t keyIndex);
+    void keyDown(uint8_t keyIndex);
 
     // should I make the const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& a type? who knows not me, I do know I probavbly should but also it works like this so urgh
     const std::array<uint8_t, SCREEN_HEIGHT * SCREEN_WIDTH / 8>& getBackBuffer() const;
@@ -92,9 +97,12 @@ public:
     void setVariableRegisterRandomByte(uint8_t vr, uint16_t nn);
     // DXYN
     void drawSprite(uint8_t vrx, uint8_t vry, uint8_t value);
+    // Ex9E ExA1
+    void conditionalSkipOnKeyState(uint8_t operationByte, uint8_t vr);
     // Fx**
     void miscOperations(uint8_t operationByte, uint8_t vr);
-   
+    uint8_t* Fx0A_Pointer = nullptr;
+    
     
     void debugLog(uint16_t opcode);
 };

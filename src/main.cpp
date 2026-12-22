@@ -1,9 +1,12 @@
+#include <SDL3/SDL_audio.h>
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_render.h>
+#include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_dialog.h>
@@ -21,11 +24,13 @@ struct App {
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
     SDL_Texture* texture = nullptr;
+    SDL_AudioStream* stream = nullptr;
+
     bool done = false;
 };
 
 bool start(App& app) {
-    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     app.window = SDL_CreateWindow("Chippy Eight", SCREEN_WIDTH * SCALE, SCREEN_HEIGHT * SCALE, SDL_WINDOW_VULKAN );
     if (app.window == nullptr) {
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not create window: %s\n", SDL_GetError());
@@ -83,6 +88,21 @@ bool start(App& app) {
     if (!SDL_SetTexturePalette(app.texture, palette)) {
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Could not set palette for SDL texture: %s\n", SDL_GetError());
         return false;   
+    }
+
+    SDL_AudioSpec spec;
+    spec.channels = 1;
+    spec.format = SDL_AUDIO_F32;
+    spec.freq = 8000;
+    app.stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
+    if (!app.stream) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Couldn't create audio stream: %s", SDL_GetError());
+        return false;
+    }
+
+    if (!SDL_ResumeAudioStreamDevice(app.stream)) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Couldn't resume audio stream: %s", SDL_GetError());
+        return false;
     }
 
     return true;
@@ -165,6 +185,10 @@ void update(App& app, ChippyEight& chippyeight){
             chippyeight.drawSprite((opcode & 0x0F00) >> 8, (opcode & 0x00F0) >> 4, opcode & 0x000F);
         break;
 
+        case 0xE:
+            chippyeight.conditionalSkipOnKeyState(opcode & 0x00FF, (opcode & 0x0F00) >> 8);
+        break;
+
         case 0xF:
             // Get the low byte of the opcode as that tells us which instruction to execute
             // Get the low nybble of the high byte which tells us the register we need
@@ -200,6 +224,25 @@ void render(App& app, const ChippyEight& chippyeight) {
     SDL_RenderPresent(app.renderer);
 }
 
+constexpr SDL_Scancode keymap[16] = {
+     SDL_SCANCODE_X,
+     SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3,
+     SDL_SCANCODE_Q, SDL_SCANCODE_W, SDL_SCANCODE_E,
+     SDL_SCANCODE_A, SDL_SCANCODE_S, SDL_SCANCODE_D,
+    SDL_SCANCODE_Z,SDL_SCANCODE_C,
+    SDL_SCANCODE_4,SDL_SCANCODE_R,SDL_SCANCODE_F,
+    SDL_SCANCODE_V
+};
+
+int scanCodeToChip8(SDL_Scancode sc) {
+    for (int i = 0; i < 16; i++) {
+        if (keymap[i] == sc) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 int main(int argc, char *argv[]) {
     App app;
     if (!start(app)) { return 1; }
@@ -216,7 +259,6 @@ int main(int argc, char *argv[]) {
     const double actionInterval = 1.0 / actionsPerSecond;
     double timeAccumulator = 0.0;
     while (!app.done) {
-        // Whatever I will see if this works when I get to a point where I can play games? Also I should just turn this into an update loop probably? update(double deltaTime)? 
         currentTime = SDL_GetTicks();
         double deltaTime = (currentTime - lastTime) / 1000.0f;
         lastTime = currentTime;
@@ -231,11 +273,33 @@ int main(int argc, char *argv[]) {
                 if (event.type == SDL_EVENT_QUIT) {
                     app.done = true;
                 }
+
+                if (event.type == SDL_EVENT_KEY_DOWN) {
+                    int key = scanCodeToChip8(event.key.scancode);
+                    if (key == -1) { continue; }
+
+                    chippyeight.keyDown(key);
+                }
+
+                if (event.type == SDL_EVENT_KEY_UP) {
+                    int key = scanCodeToChip8(event.key.scancode);
+                    if (key == -1) { continue; }
+
+                    chippyeight.keyUp(key);
+                    
+                    if (chippyeight.Fx0A_Pointer == nullptr) { continue; }
+                    *chippyeight.Fx0A_Pointer = key;
+                    chippyeight.Fx0A_Pointer  = nullptr;
+                }
             }
 
             chippyeight.decrementTimers();
-            
+            if (chippyeight.getSoundTimer()) {
+                
+            }
+
             for (int i = 0; i < 11; i++) {
+                if (chippyeight.Fx0A_Pointer != nullptr) { break; }
                 update(app, chippyeight);
             }
         
