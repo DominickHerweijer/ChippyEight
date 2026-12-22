@@ -103,6 +103,8 @@ public:
     void miscOperations(uint8_t operationByte, uint8_t vr);
     // Points to the register Fx0A wants the key in, nullptr means we are not waiting for a key
     uint8_t* Fx0A_Pointer = nullptr;
+    // Gets set when DxyN draws a sprite so main knows to stop for this frame, the cosmac vip can only draw 1 sprite per frame
+    bool DxyN_Flag = false;
     
     
     void debugLog(uint16_t opcode);

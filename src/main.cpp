@@ -28,7 +28,7 @@ struct App {
     SDL_Texture* texture = nullptr;
     SDL_AudioStream* stream = nullptr;
     // The pitch of the beep in Hz
-    float soundFrequency = 440.0f;
+    float soundFrequency = 160.0f;
     // How far we are into the current wave from 0 to 1, we keep this between frames otherwise you hear clicks
     float audioPhase = 0.0f;
 
@@ -345,6 +345,12 @@ int main(int argc, char *argv[]) {
                 // Fx0A is still waiting for a key so dont execute any instructions, the timers and rendering do keep going
                 if (chippyeight.Fx0A_Pointer != nullptr) { break; }
                 update(app, chippyeight);
+
+                // We drew a sprite so wait for the next frame, reset the flag otherwse we would stop after every instruction
+                if (chippyeight.DxyN_Flag) {
+                    chippyeight.DxyN_Flag = false;
+                    break;
+                }
             }
         
             render(app, chippyeight);    

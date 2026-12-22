@@ -261,6 +261,7 @@ void ChippyEight::drawSprite(uint8_t vrx, uint8_t vry, uint8_t value) {
     }
 
     if (shouldSetFlag) { registers[0xF] = 1; }
+    DxyN_Flag = true;
 }
 
 void ChippyEight::conditionalSkipOnKeyState(uint8_t operationByte, uint8_t vr) {
