@@ -90,6 +90,7 @@ bool start(App& app) {
         return false;   
     }
 
+    // Mono, 32 bit float samples at 8000 samples per second, more than enough for a beep
     SDL_AudioSpec spec;
     spec.channels = 1;
     spec.format = SDL_AUDIO_F32;
@@ -100,6 +101,7 @@ bool start(App& app) {
         return false;
     }
 
+    // SDL opens the device paused so we have to resume it before it can play anything
     if (!SDL_ResumeAudioStreamDevice(app.stream)) {
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Couldn't resume audio stream: %s", SDL_GetError());
         return false;
@@ -186,6 +188,8 @@ void update(App& app, ChippyEight& chippyeight){
         break;
 
         case 0xE:
+            // Get the low byte of the opcode as that tells us if we skip on pressed (9E) or not pressed (A1)
+            // Get the low nybble of the high byte which tells us the register that holds the key
             chippyeight.conditionalSkipOnKeyState(opcode & 0x00FF, (opcode & 0x0F00) >> 8);
         break;
 
@@ -224,6 +228,11 @@ void render(App& app, const ChippyEight& chippyeight) {
     SDL_RenderPresent(app.renderer);
 }
 
+// The index in the array is the chip 8 key and the value is the key on our keyboard, thats why the order looks weird
+// 1 2 3 C    1 2 3 4
+// 4 5 6 D -> Q W E R
+// 7 8 9 E    A S D F
+// A 0 B F    Z X C V
 constexpr SDL_Scancode keymap[16] = {
      SDL_SCANCODE_X,
      SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3,
@@ -234,6 +243,7 @@ constexpr SDL_Scancode keymap[16] = {
     SDL_SCANCODE_V
 };
 
+// Find which chip 8 key belongs to the scancode, -1 means the key is not mapped to anything
 int scanCodeToChip8(SDL_Scancode sc) {
     for (int i = 0; i < 16; i++) {
         if (keymap[i] == sc) {
@@ -287,6 +297,8 @@ int main(int argc, char *argv[]) {
 
                     chippyeight.keyUp(key);
                     
+                    // If Fx0A is waiting for a key put it in the register and reset the pointer so we continue executing
+                    // this is on key up and not key down bcs the cosmac vip waits for the key to be released
                     if (chippyeight.Fx0A_Pointer == nullptr) { continue; }
                     *chippyeight.Fx0A_Pointer = key;
                     chippyeight.Fx0A_Pointer  = nullptr;
@@ -299,6 +311,7 @@ int main(int argc, char *argv[]) {
             }
 
             for (int i = 0; i < 11; i++) {
+                // Fx0A is still waiting for a key so dont execute any instructions, the timers and rendering do keep going
                 if (chippyeight.Fx0A_Pointer != nullptr) { break; }
                 update(app, chippyeight);
             }

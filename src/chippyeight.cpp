@@ -268,11 +268,13 @@ void ChippyEight::conditionalSkipOnKeyState(uint8_t operationByte, uint8_t vr) {
     const bool keyState = keypad[(registers[vr] & 0x0F)];
     switch(operationByte) {
         case 0x9E:
+            // Skip the next instruction if the key in vx is pressed
             if (!keyState) { return; }
             setProgramCounter(this->pc + 2);
         break;
 
         case 0xA1:
+            // Skip the next instruction if the key in vx is not pressed
             if (keyState) { return; }
             setProgramCounter(this->pc + 2);
         break;
@@ -286,6 +288,7 @@ void ChippyEight::miscOperations(uint8_t operationByte, uint8_t vr) {
         break;
 
         case 0x0A: 
+            // Store the addr of vx so the event loop in main can put the key in it, as long as this is not a nullptr we are waiting for a key
             Fx0A_Pointer = &registers[vr];
         break;
 

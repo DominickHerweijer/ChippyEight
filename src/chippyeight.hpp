@@ -101,6 +101,7 @@ public:
     void conditionalSkipOnKeyState(uint8_t operationByte, uint8_t vr);
     // Fx**
     void miscOperations(uint8_t operationByte, uint8_t vr);
+    // Points to the register Fx0A wants the key in, nullptr means we are not waiting for a key
     uint8_t* Fx0A_Pointer = nullptr;
     
     
