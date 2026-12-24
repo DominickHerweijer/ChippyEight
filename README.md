@@ -4,6 +4,10 @@ ChippyEight is a CHIP-8 emulator (technically an interpreter but semantics) foll
 
 Mostly a learning project, so expect some questionable decisions and comments asking myself why I did things
 
+## NOTE
+
+This repository requires some refactoring, functionally everything is here the code just doesn't look too nice yet. And there are some minor OOB issues you could run into on specific roms.
+
 ## Building
 
 You need CMake (3.20+), Ninja, clang and SDL3 installed
